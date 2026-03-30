@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accelerating B2B Payment Adoption — Mastercard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: #e8e8e8;
+    padding: 40px 20px;
+  }
+
+  /* ─── Slide wrapper ─── */
+  .slide {
+    width: 1100px;
+    min-height: 618px;
+    background: #f5f5f5;
+    margin: 0 auto 48px;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    border: 1px solid #d0d0d0;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+
+  /* dot-grid background */
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, #c8c8c8 1px, transparent 1px);
+    background-size: 22px 22px;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .slide-inner {
+    position: relative;
+    z-index: 1;
+    padding: 28px 36px 20px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── Mastercard palette ─── */
+  :root {
+    --mc-red:    #EB001B;
+    --mc-orange: #F79E1B;
+    --mc-dark:   #2C2C2C;
+    --mc-mid:    #4a4a4a;
+    --mc-light:  #f0f0f0;
+    --mc-border: #d4d4d4;
+    --mc-accent: #EB001B;
+    --mc-bar1:   #EB001B;
+    --mc-bar2:   #F79E1B;
+  }
+
+  /* ─── Slide tag ─── */
+  .slide-tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--mc-red);
+    margin-bottom: 7px;
+  }
+
+  /* ─── Action title ─── */
+  .slide-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--mc-dark);
+    line-height: 1.3;
+    margin-bottom: 18px;
+    max-width: 95%;
+  }
+
+  /* ─── Two-column layout ─── */
+  .cols {
+    display: flex;
+    gap: 24px;
+    flex: 1;
+  }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .col-wide  { flex: 1.15; }
+  .col-narrow { flex: 0.85; }
+
+  /* ─── Section label ─── */
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--mc-dark);
+    margin-bottom: 2px;
+  }
+  .section-sub {
+    font-size: 10.5px;
+    color: #777;
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  /* ─── Chart boxes ─── */
+  .chart-box {
+    background: white;
+    border: 1px solid var(--mc-border);
+    border-radius: 4px;
+    padding: 14px 14px 10px;
+  }
+  .chart-box canvas { display: block; }
+
+  /* ─── Insight bar ─── */
+  .insight-bar {
+    background: var(--mc-dark);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    padding: 7px 12px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    border-radius: 2px;
+    margin-top: 2px;
+  }
+
+  /* ─── Insight cards (bottom row) ─── */
+  .insight-cards {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .insight-card {
+    flex: 1;
+    background: white;
+    border: 1.5px dashed var(--mc-border);
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 11px;
+    color: var(--mc-mid);
+    line-height: 1.45;
+  }
+  .insight-card strong {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--mc-dark);
+    margin-bottom: 3px;
+  }
+  .insight-card .red-bar {
+    display: inline-block;
+    width: 3px;
+    height: 100%;
+    background: var(--mc-red);
+    margin-right: 6px;
+    vertical-align: top;
+  }
+
+  /* ─── Numbered badge ─── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--mc-red);
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-right: 8px;
+  }
+  .badge-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    padding: 8px 10px;
+    background: white;
+    border: 1px solid var(--mc-border);
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--mc-mid);
+    line-height: 1.45;
+  }
+  .badge-row strong {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--mc-dark);
+  }
+
+  /* ─── Header bar (dark) ─── */
+  .hdr-bar {
+    background: var(--mc-dark);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 12px;
+    letter-spacing: 0.5px;
+    border-radius: 2px;
+    margin-bottom: 6px;
+  }
+
+  /* ─── Stat callout ─── */
+  .stat-row {
+    display: flex;
+    gap: 8px;
+  }
+  .stat-box {
+    flex: 1;
+    background: white;
+    border: 1px solid var(--mc-border);
+    border-radius: 4px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .stat-box .stat-num {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--mc-red);
+    line-height: 1;
+  }
+  .stat-box .stat-label {
+    font-size: 10px;
+    color: var(--mc-mid);
+    margin-top: 3px;
+    line-height: 1.35;
+  }
+
+  /* ─── Bullet list ─── */
+  .bullet-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .bullet-list li {
+    font-size: 11px;
+    color: var(--mc-mid);
+    padding-left: 12px;
+    position: relative;
+    line-height: 1.45;
+  }
+  .bullet-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--mc-red);
+    font-size: 9px;
+    top: 2px;
+  }
+  .bullet-list li strong { color: var(--mc-dark); }
+
+  /* ─── Ecosystem diagram ─── */
+  .ecosystem {
+    background: white;
+    border: 1px solid var(--mc-border);
+    border-radius: 4px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .eco-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+  }
+  .eco-node {
+    background: var(--mc-light);
+    border: 1.5px solid var(--mc-border);
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--mc-dark);
+    white-space: nowrap;
+    text-align: center;
+  }
+  .eco-node.center {
+    background: var(--mc-dark);
+    color: white;
+    border-color: var(--mc-dark);
+    font-size: 10.5px;
+  }
+  .eco-node.mc {
+    background: var(--mc-red);
+    color: white;
+    border-color: var(--mc-red);
+  }
+  .eco-node.fintech {
+    background: #fff3e0;
+    border-color: var(--mc-orange);
+    color: #7a4500;
+  }
+  .eco-arrow {
+    font-size: 14px;
+    color: #aaa;
+    line-height: 1;
+  }
+  .eco-connector {
+    width: 1.5px;
+    height: 14px;
+    background: #bbb;
+    margin: 0 auto;
+  }
+  .eco-label {
+    font-size: 9.5px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+  }
+
+  /* ─── Framework diagram ─── */
+  .framework {
+    background: white;
+    border: 1px solid var(--mc-border);
+    border-radius: 4px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .fw-inputs {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+  .fw-box {
+    flex: 1;
+    background: #fff8f8;
+    border: 1.5px solid #f5c0c0;
+    border-radius: 4px;
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--mc-dark);
+    line-height: 1.35;
+  }
+  .fw-arrow-down {
+    font-size: 18px;
+    color: var(--mc-red);
+    line-height: 1;
+  }
+  .fw-output {
+    background: var(--mc-dark);
+    color: white;
+    border-radius: 4px;
+    padding: 9px 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* ─── Growth comparison mini-chart ─── */
+  .growth-compare {
+    background: white;
+    border: 1px solid var(--mc-border);
+    border-radius: 4px;
+    padding: 12px 14px;
+  }
+
+  /* ─── Footer ─── */
+  .slide-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--mc-border);
+  }
+  .mc-logo {
+    display: flex;
+    align-items: center;
+    gap: -4px;
+  }
+  .mc-circle {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .mc-circle.left  { background: var(--mc-red); }
+  .mc-circle.right { background: var(--mc-orange); margin-left: -7px; opacity: 0.9; }
+  .mc-wordmark {
+    margin-left: 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--mc-dark);
+    letter-spacing: 0.3px;
+  }
+  .slide-source {
+    font-size: 9.5px;
+    color: #999;
+    font-style: italic;
+  }
+  .slide-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: #aaa;
+  }
+
+  /* ─── Divider ─── */
+  .vdivider {
+    width: 1px;
+    background: var(--mc-border);
+    align-self: stretch;
+  }
+
+  /* ─── Bottom line bar (like Duolingo) ─── */
+  .bottom-line-bar {
+    background: linear-gradient(90deg, var(--mc-red) 0%, var(--mc-orange) 100%);
+    border-radius: 2px;
+    height: 4px;
+    width: 100%;
+    margin-top: 4px;
+    margin-bottom: 6px;
+  }
+  .bottom-line-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--mc-dark);
+    text-align: center;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+  }
+  .bottom-line-text {
+    background: white;
+    border: 1px solid var(--mc-border);
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-size: 11px;
+    color: var(--mc-mid);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ─── Print ─── */
+  @media print {
+    body { background: white; padding: 0; }
+    .slide { box-shadow: none; border: none; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 1 — MARKET OPPORTUNITY
+════════════════════════════════════════════ -->
+<div class="slide" id="slide1">
+  <div class="slide-inner">
+
+    <div class="slide-tag">Market Opportunity — B2B Payments</div>
+    <div class="slide-title">B2B payments represent a massive digitization opportunity, with $77T still running on legacy rails</div>
+
+    <div class="cols">
+
+      <!-- LEFT: Bar chart + demand stats -->
+      <div class="col col-wide">
+
+        <div class="chart-box">
+          <div class="section-label">Serviceable Commercial Payment Opportunity ($T)</div>
+          <div class="section-sub">Total addressable vs. currently on card rails — Mastercard estimate</div>
+          <canvas id="chartOpportunity" height="140"></canvas>
+        </div>
+
+        <div class="chart-box" style="margin-top:2px;">
+          <div class="section-label">Virtual Card Market Growth ($T)</div>
+          <div class="section-sub">B2B virtual card payment volume, 2025–2029</div>
+          <canvas id="chartVCard" height="110"></canvas>
+        </div>
+
+      </div>
+
+      <div class="vdivider"></div>
+
+      <!-- RIGHT: Demand signals + Key Insight -->
+      <div class="col col-narrow">
+
+        <div class="hdr-bar">Supplier Digitization Demand</div>
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-num">93%</div>
+            <div class="stat-label">of suppliers say digitizing payments is a priority</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">94%</div>
+            <div class="stat-label">believe payment efficiency directly impacts profitability</div>
+          </div>
+        </div>
+        <div class="stat-row" style="margin-top:4px;">
+          <div class="stat-box" style="flex:1;">
+            <div class="stat-num">48%</div>
+            <div class="stat-label">expect buyers to request card payments more often in 5 years</div>
+          </div>
+        </div>
+
+        <div style="margin-top:6px;">
+          <div class="hdr-bar">Cost Per Transaction</div>
+          <div class="chart-box" style="padding:10px 12px;">
+            <canvas id="chartCost" height="90"></canvas>
+          </div>
+        </div>
+
+        <div style="margin-top:auto;">
+          <div class="bottom-line-label">Key Insight</div>
+          <div class="bottom-line-bar"></div>
+          <div class="bottom-line-text">
+            Only 4% of Mastercard's serviceable market runs on card rails today — digitization demand is high but adoption infrastructure remains the binding constraint
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <div class="mc-logo">
+        <span class="mc-circle left"></span>
+        <span class="mc-circle right"></span>
+        <span class="mc-wordmark">Mastercard</span>
+      </div>
+      <div class="slide-source">Sources: Mastercard Commercial, Industry Research, Internal Analysis</div>
+      <div class="slide-num">1</div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     SLIDE 2 — COMPETITIVE LANDSCAPE
+════════════════════════════════════════════ -->
+<div class="slide" id="slide2">
+  <div class="slide-inner">
+
+    <div class="slide-tag">Competitive Landscape — Distribution Shift</div>
+    <div class="slide-title">The competitive battlefield in B2B payments is shifting toward embedded payment infrastructure</div>
+
+    <div class="cols">
+
+      <!-- LEFT: Ecosystem diagram -->
+      <div class="col col-wide">
+
+        <div class="section-label">B2B Payment Ecosystem — Distribution Architecture</div>
+        <div class="section-sub">Where payment decisions are increasingly made</div>
+
+        <div class="ecosystem" style="padding:18px 14px; gap:8px;">
+
+          <!-- ERP / Procurement layer -->
+          <div class="eco-label">Enterprise Software Layer (Decision Point)</div>
+          <div class="eco-row">
+            <div class="eco-node center">Oracle Fusion ERP</div>
+            <div class="eco-node center">SAP Concur / Taulia</div>
+            <div class="eco-node center">Coupa</div>
+          </div>
+
+          <div class="eco-connector"></div>
+          <div class="eco-arrow">↕</div>
+          <div class="eco-connector"></div>
+
+          <!-- Network layer -->
+          <div class="eco-label">Payment Network Layer</div>
+          <div class="eco-row">
+            <div class="eco-node mc">Mastercard ↑11%</div>
+            <div class="eco-node" style="border-color:#1a1f71;color:#1a1f71;background:#eef;">Visa ↑5–7%</div>
+            <div class="eco-node" style="border-color:#006FCF;color:#006FCF;background:#e6f0ff;">Amex</div>
+          </div>
+
+          <div class="eco-connector"></div>
+          <div class="eco-arrow">↕</div>
+          <div class="eco-connector"></div>
+
+          <!-- Fintech layer -->
+          <div class="eco-label">Embedded Fintech Layer (Fastest Growing)</div>
+          <div class="eco-row">
+            <div class="eco-node fintech">Ramp</div>
+            <div class="eco-node fintech">Brex</div>
+            <div class="eco-node fintech">BILL</div>
+            <div class="eco-node fintech">Airwallex</div>
+          </div>
+
+        </div>
+
+        <!-- Insight cards -->
+        <div class="insight-cards" style="margin-top:8px;">
+          <div class="insight-card">
+            <strong>ERP = New Checkout</strong>
+            Payment rails are no longer chosen at the treasurer's desk — they're embedded in AP/procurement workflows
+          </div>
+          <div class="insight-card">
+            <strong>Fintech as Distribution</strong>
+            Ramp, Brex, and BILL collectively process hundreds of billions in B2B spend and run primarily on network rails
+          </div>
+        </div>
+
+      </div>
+
+      <div class="vdivider"></div>
+
+      <!-- RIGHT: Growth + competitive position -->
+      <div class="col col-narrow">
+
+        <div class="hdr-bar">Commercial Volume Growth — Network Comparison</div>
+        <div class="chart-box">
+          <div class="section-sub" style="margin-bottom:6px;">YoY commercial payment volume growth (%)</div>
+          <canvas id="chartGrowth" height="140"></canvas>
+        </div>
+
+        <div style="margin-top:8px;">
+          <div class="hdr-bar">Mastercard Competitive Position</div>
+          <ul class="bullet-list" style="background:white;border:1px solid var(--mc-border);border-radius:4px;padding:10px 12px;">
+            <li><strong>2x faster growth</strong> vs. Visa in commercial volumes — momentum is accelerating</li>
+            <li>Commercial Connect API enables direct platform integrations at scale</li>
+            <li>Receivables Manager reduces supplier friction at acceptance point</li>
+            <li>Distribution advantage through issuer network breadth</li>
+          </ul>
+        </div>
+
+        <div style="margin-top:auto;">
+          <div class="bottom-line-label">Key Insight</div>
+          <div class="bottom-line-bar"></div>
+          <div class="bottom-line-text">
+            Winning in B2B payments now means winning the enterprise software integration layer — not just issuing cards
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <div class="mc-logo">
+        <span class="mc-circle left"></span>
+        <span class="mc-circle right"></span>
+        <span class="mc-wordmark">Mastercard</span>
+      </div>
+      <div class="slide-source">Sources: Public filings, Industry Analysis, Internal Research</div>
+      <div class="slide-num">2</div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     SLIDE 3 — ADOPTION STRATEGY
+════════════════════════════════════════════ -->
+<div class="slide" id="slide3">
+  <div class="slide-inner">
+
+    <div class="slide-tag">Commercialization Strategy — Adoption Levers</div>
+    <div class="slide-title">Accelerating B2B payment adoption requires solving supplier economics, workflow integration, and commercial execution simultaneously</div>
+
+    <div class="cols">
+
+      <!-- LEFT: Barriers + Framework -->
+      <div class="col col-wide">
+
+        <div class="section-label">Core Adoption Barriers</div>
+        <div class="section-sub">Three structural frictions that limit card adoption in B2B</div>
+
+        <div style="display:flex; gap:8px;">
+          <div class="insight-card" style="border-color:#f5c0c0; border-style:solid;">
+            <strong style="color:var(--mc-red);">① Supplier Economics</strong>
+            2–3% interchange deters acceptance — even willing suppliers resist without cost offset or mandate from buyers
+          </div>
+          <div class="insight-card" style="border-color:#f5c0c0; border-style:solid;">
+            <strong style="color:var(--mc-red);">② Workflow Integration</strong>
+            Payments buried in ERP/AP systems — adoption requires native integration, not bolt-on solutions
+          </div>
+          <div class="insight-card" style="border-color:#f5c0c0; border-style:solid;">
+            <strong style="color:var(--mc-red);">③ Operational Inertia</strong>
+            Check and ACH processes are deeply embedded in finance team workflows and vendor payment terms
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="section-label">B2B Payment Adoption Framework</div>
+          <div class="section-sub">Three inputs must align to drive adoption</div>
+          <div class="framework">
+            <div class="fw-inputs">
+              <div class="fw-box">Buyer<br>Demand</div>
+              <div class="fw-box">Supplier<br>Acceptance</div>
+              <div class="fw-box">ERP / Platform<br>Integration</div>
+            </div>
+            <div class="fw-arrow-down">↓</div>
+            <div class="fw-output">B2B Payment Adoption at Scale</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="vdivider"></div>
+
+      <!-- RIGHT: Mastercard solutions + strategy -->
+      <div class="col col-narrow">
+
+        <div class="hdr-bar">Mastercard Solutions — Adoption Enablers</div>
+
+        <div class="badge-row">
+          <div class="badge">1</div>
+          <div>
+            <strong>Receivables Manager</strong>
+            Automates virtual card reconciliation for suppliers — directly reduces the operational cost of accepting cards
+          </div>
+        </div>
+        <div class="badge-row" style="margin-top:6px;">
+          <div class="badge">2</div>
+          <div>
+            <strong>Commercial Direct Payments</strong>
+            Enables straight-through B2B processing — removes manual touchpoints that drive operational inertia
+          </div>
+        </div>
+        <div class="badge-row" style="margin-top:6px;">
+          <div class="badge">3</div>
+          <div>
+            <strong>Commercial Connect API</strong>
+            Embeds Mastercard's issuer ecosystem directly into ERP and fintech platforms — addresses integration barrier at source
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="hdr-bar">Commercialization Priorities</div>
+          <ul class="bullet-list" style="background:white;border:1px solid var(--mc-border);border-radius:4px;padding:10px 12px;">
+            <li><strong>Platform-first distribution:</strong> Prioritize Oracle, SAP, Coupa integrations where spend flows</li>
+            <li><strong>Supplier incentives:</strong> Structured interchange offsets for high-volume verticals (healthcare, construction)</li>
+            <li><strong>Buyer mandates:</strong> Work with corporates to shift supplier payment terms toward card</li>
+            <li><strong>Fintech co-sell:</strong> Ramp/Brex/BILL as distribution channels, not competitors</li>
+          </ul>
+        </div>
+
+        <div style="margin-top:auto;">
+          <div class="bottom-line-label">Bottom Line</div>
+          <div class="bottom-line-bar"></div>
+          <div class="bottom-line-text">
+            The technology exists — the constraint is commercial execution across buyer mandates, supplier economics, and embedded distribution
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <div class="mc-logo">
+        <span class="mc-circle left"></span>
+        <span class="mc-circle right"></span>
+        <span class="mc-wordmark">Mastercard</span>
+      </div>
+      <div class="slide-source">Sources: Mastercard Product Portfolio, Industry Research, Internal Analysis</div>
+      <div class="slide-num">3</div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ── Print button (hidden in print) ── -->
+<div style="text-align:center; margin: 20px 0; font-family: Arial; print-display:none;" class="no-print">
+  <button onclick="window.print()" style="
+    background: #EB001B; color: white; border: none; padding: 12px 32px;
+    font-size: 14px; font-weight: 700; border-radius: 4px; cursor: pointer;
+    letter-spacing: 0.5px;
+  ">Download as PDF (Print → Save as PDF)</button>
+</div>
+
+<style>
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; padding: 0; margin: 0; }
+  .slide {
+    width: 100%;
+    box-shadow: none;
+    border: none;
+    margin: 0;
+    page-break-after: always;
+    min-height: 100vh;
+  }
+}
+</style>
+
+
+<script>
+// ── Shared chart defaults ──
+Chart.defaults.font.family = "'Helvetica Neue', Arial, sans-serif";
+Chart.defaults.font.size   = 10;
+Chart.defaults.color       = '#555';
+
+const MC_RED    = '#EB001B';
+const MC_ORANGE = '#F79E1B';
+const MC_DARK   = '#2C2C2C';
+const MC_GRAY   = '#9e9e9e';
+
+
+// ── SLIDE 1: Opportunity bar chart ──
+new Chart(document.getElementById('chartOpportunity'), {
+  type: 'bar',
+  data: {
+    labels: ['Total Serviceable\nCommercial Payments', 'Currently\non Card Rails', 'Remaining\non Legacy Rails'],
+    datasets: [{
+      label: '$ Trillion',
+      data: [80, 3, 77],
+      backgroundColor: [MC_DARK, MC_RED, MC_ORANGE],
+      borderRadius: 3,
+      barThickness: 44,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => `$${ctx.raw}T`
+        }
+      },
+      datalabels: { display: false }
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { font: { size: 9.5 }, maxRotation: 0 }
+      },
+      y: {
+        grid: { color: '#e8e8e8' },
+        ticks: {
+          callback: v => `$${v}T`,
+          font: { size: 9.5 }
+        },
+        max: 90
+      }
+    }
+  }
+});
+
+
+// ── SLIDE 1: Virtual card growth line chart ──
+new Chart(document.getElementById('chartVCard'), {
+  type: 'line',
+  data: {
+    labels: ['2025', '2026', '2027', '2028', '2029'],
+    datasets: [{
+      label: 'Virtual Card Volume ($T)',
+      data: [3.9, 5.8, 8.2, 11.2, 14.6],
+      borderColor: MC_RED,
+      backgroundColor: 'rgba(235,0,27,0.08)',
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: MC_RED,
+      pointRadius: 4,
+      borderWidth: 2.5,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => `$${ctx.raw}T` } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 9.5 } } },
+      y: {
+        grid: { color: '#e8e8e8' },
+        ticks: { callback: v => `$${v}T`, font: { size: 9.5 } },
+        min: 0, max: 16
+      }
+    }
+  }
+});
+
+
+// ── SLIDE 1: Cost comparison ──
+new Chart(document.getElementById('chartCost'), {
+  type: 'bar',
+  data: {
+    labels: ['Check', 'Virtual Card'],
+    datasets: [{
+      label: 'Cost per transaction ($)',
+      data: [38, 13],
+      backgroundColor: [MC_GRAY, MC_RED],
+      borderRadius: 3,
+      barThickness: 36,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => `$${ctx.raw} per transaction` } }
+    },
+    scales: {
+      x: {
+        grid: { color: '#e8e8e8' },
+        ticks: { callback: v => `$${v}`, font: { size: 9.5 } },
+        max: 50
+      },
+      y: {
+        grid: { display: false },
+        ticks: { font: { size: 10, weight: '600' } }
+      }
+    }
+  }
+});
+
+
+// ── SLIDE 2: Network growth comparison ──
+new Chart(document.getElementById('chartGrowth'), {
+  type: 'bar',
+  data: {
+    labels: ['Mastercard\nCommercial', 'Visa\nCommercial'],
+    datasets: [{
+      label: 'YoY Growth (%)',
+      data: [11, 6],
+      backgroundColor: [MC_RED, '#9e9e9e'],
+      borderRadius: 3,
+      barThickness: 50,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => `~${ctx.raw}% YoY growth` } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 9.5 }, maxRotation: 0 } },
+      y: {
+        grid: { color: '#e8e8e8' },
+        ticks: { callback: v => `${v}%`, font: { size: 9.5 } },
+        min: 0, max: 16,
+        title: {
+          display: true,
+          text: 'YoY Growth (%)',
+          font: { size: 9 },
+          color: '#888'
+        }
+      }
+    }
+  }
+});
+</script>
+
+</body>
+</html>
